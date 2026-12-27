@@ -21,6 +21,9 @@ export const PHYSICS = freeze({
   hurtTime: 1.5,             // unverwundbar nach einem Treffer
 });
 
+/** Pixelgrafik: Bildpunkte je Feld und angestrebte Bildhöhe (9 Felder). */
+export const VIEW = freeze({ tile: 16, height: 144 });
+
 /**
  * Level sind Zeilen gleicher Länge, ein Zeichen je Feld. TILES gehören zur
  * Landschaft, OBJECTS werden beim Start zu Figuren und Dingen auf leerem Feld.

@@ -24,6 +24,19 @@ eingesaugt. Dieter holt es zurück, durch Gärten, Moorwald und über Dächer bi
 Statische Dateien ohne Build-Step, ES-Module mit relativen Pfaden und `.js`-Endung,
 Canvas 2D, `localStorage`, GitHub Pages. Hoch- und Querformat.
 
+## Grafikstil (Wunsch von Nick: „wie auf dem Gameboy, nur farbenfroh“)
+- Echte Pixelgrafik: 16 × 16 Pixel je Feld (`VIEW` in config.js), kleine Leinwand mit
+  rund 144 Pixeln Höhe, ohne Glättung und in ganzen Gerätepixeln vergrößert.
+- Je Figur oder Kachel höchstens drei Farben plus durchsichtig, dunkle Umrisse, große
+  klare Formen, zwei bis vier Bilder je Bewegung. Keine Verläufe, keine Transparenz.
+- Farbenfroh: kräftige Farben, jede Welt mit eigener Palette. Dieters gelbe Jacke hebt
+  sich überall vom Hintergrund ab.
+- Schrift und Anzeigen im gleichen Pixelstil, aber gut lesbar. Eigene Pixelbilder als
+  Daten im Code, keine Bilddateien und nichts aus alten Spielen.
+- Der Ton passt dazu: zwei Rechteckstimmen, eine Bassstimme, Rauschen.
+- Etwa neun Felder sind in der Höhe sichtbar. Die Kamera folgt auch senkrecht; kein
+  Sprung ins Ungewisse unterhalb des Bildrands.
+
 ## Pakete (jedes geht durch Thread Q)
 `main` bekommt die Pakete einzeln nach der Freigabe; spielbar ist es ab Paket 5.
 
@@ -42,7 +55,8 @@ Canvas 2D, `localStorage`, GitHub Pages. Hoch- und Querformat.
    Start, ein Tor, drei Zwerge. Ein Programm muss jedes Level schaffen können, auch auf
    „Knackig“. Bei jeder Änderung einer Karte `rev` erhöhen.
 4. **Grafik, Oberfläche, Ton:** `index.html`, `style.css`, `js/render.js` (Kamera,
-   Hintergründe in Ebenen), `js/sprites.js` (selbst gezeichnete Figuren mit Bewegung),
+   Hintergründe in Ebenen), `js/sprites.js` (eigene Pixelfiguren mit Bewegung, siehe
+   Grafikstil),
    `js/icons.js`, `js/sound.js` (selbst erzeugte Klänge und eigene Melodien mit WebAudio,
    erst nach der ersten Berührung). Titelbild, Levelauswahl, Pause, Sieg, Mützen,
    Einstellungen.
@@ -56,6 +70,7 @@ Canvas 2D, `localStorage`, GitHub Pages. Hoch- und Querformat.
 - Nur eigene Grafiken, Klänge und Level; nichts erinnert an eine bestehende Figur.
 - Mechanik übersteht große Zeitsprünge, volle Karten und widersprüchliche Eingaben, und
   niemand bleibt in Wänden stecken oder fällt hindurch.
+- Pixel bleiben scharf und gleich groß, auch beim Scrollen und in jeder Bildschirmgröße.
 - Steuertasten mindestens 56 × 56 px, übrige Touch-Ziele 44 × 44 px; nichts überdeckt den
   Helden; brauchbar von 360 × 640 bis 932 × 430 px.
 - Kein ungewolltes Zoomen, Scrollen oder Textmarkieren beim Spielen.
