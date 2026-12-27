@@ -19,6 +19,8 @@ export const PHYSICS = freeze({
   bounce: 13,                // Abprall vom Gegner
   spring: 25,                // Trampolin
   hurtTime: 1.5,             // unverwundbar nach einem Treffer
+  crateStomp: 14,            // ab diesem Falltempo (gut 2 Felder) zerbricht eine Kiste von oben
+  edgeNudge: 0.25,           // so weit weicht der Kopf an einer Kante zur Seite aus
 });
 
 /** Pixelgrafik: Bildpunkte je Feld, Mindesthöhe (9 Felder) und Mindestbreite (14 Felder). */
@@ -61,14 +63,23 @@ export const OBJECTS = freeze({
 export const LIFT = freeze({ width: 3, distance: 4, speed: 2 });
 export const LEVEL_LIMITS = freeze({ minWidth: 30, maxWidth: 400, minHeight: 12, maxHeight: 40, gnomes: 3 });
 
-/** Gegner. stomp: Draufspringen besiegt ihn. splash: die Gießkanne besiegt ihn. */
+/** Dieter als Rechteck in Feldern: passt durch jede Lücke von einem Feld. */
+export const HERO = freeze({ width: 0.7, height: 0.95 });
+
+/**
+ * Gegner. stomp: Draufspringen besiegt ihn. splash: die Gießkanne besiegt ihn.
+ * width/height in Feldern. Übrige Werte steuern das Verhalten in engine.js:
+ * mole: hidden/up Sekunden unter/über der Erde, range Sichtweite in Feldern.
+ * blower: gust/calm Sekunden mit und ohne Wind, range Reichweite, push Windtempo.
+ * boss: range weckt ihn, roll Dauer eines Anlaufs, dizzy Pause danach, hop Sprungtempo.
+ */
 export const ENEMIES = freeze({
-  mower:  { name: 'Mähroboter', speed: 2, health: 1, stomp: true, splash: true, text: 'Fährt stur hin und her.' },
-  snail:  { name: 'Panzerschnecke', speed: 0.8, health: 1, stomp: true, splash: false, text: 'Langsam, aber wasserfest.' },
-  wasp:   { name: 'Wespe', speed: 2.5, health: 1, stomp: true, splash: true, text: 'Fliegt in Wellen.' },
-  mole:   { name: 'Maulwurf', speed: 0, health: 1, stomp: true, splash: true, text: 'Taucht auf und wirft Erde.' },
-  blower: { name: 'Laubbläser', speed: 1.5, health: 2, stomp: false, splash: true, text: 'Pustet Dieter weg. Nur Wasser hilft.' },
-  boss:   { name: 'Blitzblank 3000', speed: 4, health: 6, stomp: true, splash: true, text: 'Der Chef aller Gartenroboter.' },
+  mower:  { name: 'Mähroboter', speed: 2, health: 1, stomp: true, splash: true, width: 0.9, height: 0.75, text: 'Fährt stur hin und her.' },
+  snail:  { name: 'Panzerschnecke', speed: 0.8, health: 1, stomp: true, splash: false, width: 0.9, height: 0.7, text: 'Langsam, aber wasserfest.' },
+  wasp:   { name: 'Wespe', speed: 2.5, health: 1, stomp: true, splash: true, width: 0.8, height: 0.6, swingX: 2.5, swingY: 0.7, text: 'Fliegt in Wellen.' },
+  mole:   { name: 'Maulwurf', speed: 0, health: 1, stomp: true, splash: true, width: 0.8, height: 0.8, hidden: 1.4, up: 2, range: 11, text: 'Taucht auf und wirft Erde.' },
+  blower: { name: 'Laubbläser', speed: 1.5, health: 2, stomp: false, splash: true, width: 0.9, height: 0.95, gust: 1.4, calm: 1.4, range: 5, push: 4, text: 'Pustet Dieter weg. Nur Wasser hilft.' },
+  boss:   { name: 'Blitzblank 3000', speed: 4, health: 6, stomp: true, splash: true, width: 2, height: 1.8, range: 11, roll: 2.4, dizzy: 1.4, hop: 17, text: 'Der Chef aller Gartenroboter.' },
 });
 
 /**

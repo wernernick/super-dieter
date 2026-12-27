@@ -80,6 +80,37 @@ Canvas 2D, `localStorage`, GitHub Pages. Hoch- und Querformat.
    rechts ohne Absetzen; dazu Tastatur. Pause beim Verlassen des Tabs, Weiterspielen am
    Haltepunkt, `?v=` und Import-Map gegen alten Browser-Cache.
 
+## Hinweise aus Paket 2 (`js/engine.js`, Nutzung im Dateikopf)
+**Gemessen in der Engine, für Paket 3** (Felder):
+
+| | hoch | breiteste Lücke bei gleicher Höhe |
+|---|---|---|
+| normal | 3,5 (kurz getippt 0,8) | 6, bequem 4 |
+| Kaffee | 3,5 | 8 |
+| Schirm | 3,5 | 11 |
+| Trampolin | 7,3 | |
+
+- Eine Wand von 3 Feldern ist zu schaffen, 4 nicht. Hilfsmittel gehen bei einem Treffer
+  verloren: Der Hauptweg muss ohne sie gehen.
+- Das Tor zählt als 2×2 Felder, `G` links unten; nur sehr hohe Sprünge kommen darüber.
+  Direkt dahinter muss der Weg an einer Wand enden, von der man zurücklaufen kann.
+- Bretter `>` und `v` fahren vom Zeichen aus 4 Felder nach rechts bzw. unten und zurück,
+  das Zeichen ist das linke der 3 Felder. Sie fahren durch Wände: Weg frei halten.
+- Wespen schwingen 2,5 Felder zur Seite und 0,7 hoch und runter um ihr Zeichen; über dem
+  Boden deshalb mindestens ein Feld frei lassen. Auf dem Trampolin muss man landen, nur
+  dagegenlaufen löst es nicht aus.
+- Der Endgegner ist 2 Felder breit (halbes Feld links und rechts vom Zeichen) und wacht
+  ab 11 Feldern auf. Er braucht eine ebene Arena von etwa 16 Feldern und 6 Felder Luft.
+- Laubbläser besiegt nur die Gießkanne (oder eine Kiste, die unter ihm zerbricht). Nie so
+  setzen, dass er den einzigen Weg ohne Kanne versperrt; überspringen geht.
+
+**Für Paket 4 und 5**
+- `enemy.state`: mole `hidden`/`up`, blower `calm`/`gust`, boss `asleep`/`dizzy`/`roll`/`hop`;
+  `enemy.hurt > 0` und `hero.hurt > 0` zum Blinken; `item.active` und `item.time` für
+  Regentonne und Trampolin.
+- Nach `advance()` immer `drainEvents()` abholen; Haltepunkt, Sieg und Niederlage kommen nur
+  dort. In der Pause `advance()` nicht aufrufen.
+
 ## Prüfpunkte für Thread Q
 - Läuft ohne Build-Step; alle Importe relativ mit `.js`.
 - Nur eigene Grafiken, Klänge und Level; nichts erinnert an eine bestehende Figur.
