@@ -122,13 +122,9 @@ Canvas 2D, `localStorage`, GitHub Pages. Hoch- und Querformat.
 - Der Endgegner ist etwas langsamer (3,4 statt 4) und länger benommen (1,7 statt 1,4 s).
 
 ## Hinweise aus Paket 4
-Der Prototyp bleibt als `index.html` spielbar; die neue Oberfläche liegt in `neu.html`.
-**Für Paket 5:** `neu.html` in `index.html` umbenennen, dort `input.js`, `ui.js` und `main.js`
-in die Import-Map eintragen, den Kommentar am Dateianfang kürzen.
-
 - Zusätzlich zum Plan: `js/font.js` (eigene Pixelschrift, als Schriftdatei im Gerät erzeugt),
   `js/backdrop.js` (Hintergründe), `js/screens.js` (füllt Listen, Anzeige und Menüs). Die
-  Nutzung steht in jedem Dateikopf, die Liste der `data-action` oben in `neu.html`.
+  Nutzung steht in jedem Dateikopf, die Liste der `data-action` oben in `index.html`.
 - **Start:** `await loadFont()`, `fillIcons()`, `createRenderer($('game'))`, `applyControls()`,
   `fillTitle()`, `showScreen('title')`, `layout(view)`.
 - **Je Frame im Spiel:** `game.advance()`, Ereignisse einmal mit `drainEvents()` holen und an
@@ -144,6 +140,16 @@ in die Import-Map eintragen, den Kommentar am Dateianfang kürzen.
   „Regentonne! Hier geht es weiter.“, beim Ereignis `locked` „Das Tor ist zu. Erst muss Blitzblank
   3000 weg.“
 - Die Kamera hält Dieter über den Tasten, auch wenn sie groß eingestellt sind.
+
+## Hinweise aus Paket 5
+- `js/input.js` (Tasten und Tastatur), `js/ui.js` (Knöpfe, Fokus, Gestenschutz), `js/main.js`
+  (Ablauf). Neue Knöpfe: `data-action` in `index.html`, gleichnamige Aktion in `main.js`.
+- Ein Finger trifft auch knapp neben der Taste und bleibt danach bei seinem Tastenpaar.
+- Beim Verlassen werden Uhr und Herzen mitgespeichert: Weggehen und Wiederkommen verbessert
+  weder Bestzeit noch Herzen.
+- In der Levelauswahl geht ein offener Lauf an der Regentonne weiter, außer die
+  Schwierigkeit wurde geändert; „Level neu starten“ steht in der Pause.
+- Prototyp und neue Oberfläche haben getrennte Dateien; ab `?v=2` gibt es nur noch `index.html`.
 
 ## Prüfpunkte für Thread Q
 - Läuft ohne Build-Step; alle Importe relativ mit `.js`.

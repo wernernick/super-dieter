@@ -1,499 +1,182 @@
 <!doctype html>
 <html lang="de">
-<!-- PROTOTYP: ein kurzes Level zum Ausprobieren, alles in dieser Datei. Wird von
-     Paket 4 und 5 durch das richtige Spiel ersetzt (siehe PLAN.md). -->
+<!-- Bildschirme: [data-screen="…"], gezeigt von showScreen() in js/screens.js.
+     Knöpfe tragen data-action, Listen dazu data-id:
+       play, resume-run, levels, hats, settings, help, back, pause, resume, restart, quit,
+       next, again, retry, level (id), hat (id),
+       set (data-id = Einstellung, data-value = Wert als JSON)
+     Tasten: [data-key="left|right|jump|action"]. -->
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <title>Super Dieter – Prototyp</title>
+  <title>Super Dieter</title>
+  <meta name="description" content="Hüpfspiel für das Handy: Dieter holt sein Gemüse zurück.">
   <meta name="theme-color" content="#1d2b3a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Dieter">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%208%208'%3E%3Cpath%20fill='%23ffd23f'%20d='M1%201h6v6H1z'/%3E%3Cpath%20d='M2%203h1v1H2zM5%203h1v1H5zM2%205h4v1H2z'/%3E%3C/svg%3E">
-  <style>
-    * { box-sizing: border-box; margin: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; background: #1d2b3a; color: #fff8e0; font: 700 16px/1.35 ui-monospace, Menlo, Consolas, monospace; }
-    #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
-    #screen { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-    canvas { display: block; margin: 0 auto; image-rendering: pixelated; }
-    #hud { position: absolute; top: max(6px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); display: flex; justify-content: space-between; text-shadow: 2px 2px 0 #1d2b3a; pointer-events: none; }
-    #controls { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 12px max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); pointer-events: none; }
-    .pad { display: flex; gap: 8px; align-items: flex-end; }
-    .key { pointer-events: auto; width: 72px; height: 72px; border: 3px solid #1d2b3a; background: #fff8e0cc; color: #1d2b3a; display: grid; place-items: center; font-size: 30px; line-height: 1; }
-    .key.jump { width: 88px; height: 88px; background: #ffd23fdd; font-size: 15px; }
-    .key.on { background: #fff; }
-    @media (orientation: portrait) {
-      #screen { flex: 0 0 auto; }
-      #controls { position: relative; flex: 1; align-items: center; }
-      .key { width: 84px; height: 84px; }
-      .key.jump { width: 112px; height: 112px; font-size: 17px; }
+  <!-- Version: bei jeder Veröffentlichung ALLE ?v=… gemeinsam hochzählen und neue Module
+       eintragen, sonst mischt der Browser-Cache alte und neue Dateien. -->
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script type="importmap">
+  {
+    "imports": {
+      "./js/backdrop.js": "./js/backdrop.js?v=2",
+      "./js/config.js": "./js/config.js?v=2",
+      "./js/engine.js": "./js/engine.js?v=2",
+      "./js/font.js": "./js/font.js?v=2",
+      "./js/icons.js": "./js/icons.js?v=2",
+      "./js/input.js": "./js/input.js?v=2",
+      "./js/levels.js": "./js/levels.js?v=2",
+      "./js/main.js": "./js/main.js?v=2",
+      "./js/render.js": "./js/render.js?v=2",
+      "./js/screens.js": "./js/screens.js?v=2",
+      "./js/sound.js": "./js/sound.js?v=2",
+      "./js/sprites.js": "./js/sprites.js?v=2",
+      "./js/state.js": "./js/state.js?v=2",
+      "./js/ui.js": "./js/ui.js?v=2"
     }
-    @media (hover: hover) and (pointer: fine) { #controls { opacity: .55; } }
-    #panel { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; background: #1d2b3ab0; z-index: 2; }
-    #panel[hidden] { display: none; }
-    #panel h1 { font-size: 30px; color: #ffd23f; text-shadow: 3px 3px 0 #1d2b3a; }
-    #panel p { margin: 10px 0 16px; }
-    #panel button { font: inherit; min-height: 52px; padding: 0 26px; border: 3px solid #1d2b3a; background: #ffd23f; color: #1d2b3a; }
-  </style>
+  }
+  </script>
 </head>
 <body>
-  <div id="app">
-    <div id="screen">
-      <canvas id="game" aria-label="Spielbild"></canvas>
-      <div id="hud"><span id="hearts"></span><span id="count"></span><span id="time"></span></div>
+  <div id="app" class="app" data-screen-open="title">
+    <header id="hud" class="hud" hidden>
+      <span class="hud-hearts" id="hud-hearts" role="img"></span>
+      <span class="hud-item"><i data-icon="radish"></i><span id="hud-radishes">0</span></span>
+      <span class="hud-item"><i data-icon="gnome"></i><span id="hud-gnomes">0/3</span></span>
+      <span class="hud-item hud-time"><i data-icon="clock"></i><span id="hud-time">0:00</span></span>
+      <button type="button" class="btn btn-icon" data-action="pause" aria-label="Pause"><i data-icon="pause"></i></button>
+    </header>
+
+    <!-- resize() in render.js setzt die Größe der Leinwand -->
+    <div id="stage" class="stage"><canvas id="game" aria-label="Spielbild"></canvas></div>
+
+    <!-- .is-swapped tauscht die Seiten, .has-can zeigt die Gießkanne, --scale vergrößert -->
+    <div id="controls" class="controls" hidden>
+      <div class="pad pad-move">
+        <div class="key" data-key="left"><i data-icon="left"></i></div>
+        <div class="key" data-key="right"><i data-icon="right"></i></div>
+      </div>
+      <div class="pad pad-act">
+        <div class="key key-action" data-key="action"><i data-icon="can"></i></div>
+        <div class="key key-jump" data-key="jump"><i data-icon="jump"></i></div>
+      </div>
     </div>
-    <div id="controls">
-      <div class="pad"><div class="key" data-key="left">◀&#xFE0E;</div><div class="key" data-key="right">▶&#xFE0E;</div></div>
-      <div class="pad"><div class="key jump" data-key="jump">SPRUNG</div></div>
-    </div>
-    <div id="panel"><div>
-      <h1 id="title">SUPER DIETER</h1>
-      <p id="text">Prototyp: Sammle Radieschen und lauf zum Gartentor.<br>Spring auf Mähroboter und Wespen.</p>
-      <button id="start" type="button">Los geht’s</button>
-    </div></div>
+
+    <p id="banner" class="banner" role="status" hidden></p>
+
+    <section class="screen screen-title" data-screen="title" hidden>
+      <h1 class="sr-only">Super Dieter</h1>
+      <div class="title-menu">
+        <button type="button" class="btn btn-main" id="resume-run" data-action="resume-run" hidden><span>Weiter</span><small id="resume-level"></small></button>
+        <button type="button" class="btn btn-main" id="play" data-action="play"><span>Los geht’s</span></button>
+        <div class="row">
+          <button type="button" class="btn" data-action="levels"><i data-icon="map"></i>Level</button>
+          <button type="button" class="btn" data-action="hats"><i data-icon="hat-straw"></i>Mützen</button>
+        </div>
+        <div class="row">
+          <button type="button" class="btn" data-action="settings"><i data-icon="gear"></i>Optionen</button>
+          <button type="button" class="btn" data-action="help"><b>?</b>Hilfe</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="levels" hidden>
+      <div class="panel panel-wide">
+        <div class="head">
+          <h2>Level</h2>
+          <span class="purse"><i data-icon="gnome"></i><span id="levels-gnomes"></span></span>
+          <button type="button" class="btn btn-icon" data-action="back" aria-label="Zurück"><i data-icon="close"></i></button>
+        </div>
+        <div class="body" id="level-list"></div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="hats" hidden>
+      <div class="panel panel-wide">
+        <div class="head">
+          <h2>Mützen</h2>
+          <span class="purse"><i data-icon="radish"></i><span id="hats-radishes"></span></span>
+          <button type="button" class="btn btn-icon" data-action="back" aria-label="Zurück"><i data-icon="close"></i></button>
+        </div>
+        <div class="body">
+          <p class="note">Mützen sind nur zum Angeben. Bezahlt wird mit Radieschen.</p>
+          <div class="hats" id="hat-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="settings" hidden>
+      <div class="panel">
+        <div class="head">
+          <h2>Optionen</h2>
+          <button type="button" class="btn btn-icon" data-action="back" aria-label="Zurück"><i data-icon="close"></i></button>
+        </div>
+        <div class="body" id="setting-list"></div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="help" hidden>
+      <div class="panel">
+        <div class="head">
+          <h2>Hilfe</h2>
+          <button type="button" class="btn btn-icon" data-action="back" aria-label="Zurück"><i data-icon="close"></i></button>
+        </div>
+        <div class="body help">
+          <p>Die Roboter der Firma Blitzblank haben Dieters Gemüse eingesaugt. Hol es zurück und lauf in jedem Level zum Gartentor.</p>
+          <ul>
+            <li><i data-icon="jump"></i><span><b>Springen:</b> kurz tippen für kleine, halten für hohe Sprünge.</span></li>
+            <li><i data-icon="mower"></i><span>Spring den meisten Gegnern auf den Kopf. Den Laubbläser besiegt nur Wasser.</span></li>
+            <li><i data-icon="barrel"></i><span><b>Regentonne:</b> Hier geht es nach einem Sturz weiter.</span></li>
+            <li><i data-icon="coffee"></i><span><b>Thermoskanne:</b> Dieter rennt schneller.</span></li>
+            <li><i data-icon="can"></i><span><b>Gießkanne:</b> spritzt Wasser auf Gegner.</span></li>
+            <li><i data-icon="umbrella"></i><span><b>Regenschirm:</b> Springen halten, um zu gleiten.</span></li>
+            <li><i data-icon="gnome"></i><span>In jedem Level stecken drei <b>Gartenzwerge</b>.</span></li>
+          </ul>
+          <p class="note">Tastatur: Pfeile oder A und D, Leertaste springt, X oder Umschalt spritzt, Esc macht Pause.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen screen-veil" data-screen="pause" hidden>
+      <div class="panel panel-small">
+        <h2>Pause</h2>
+        <p class="note" id="pause-level"></p>
+        <button type="button" class="btn btn-main" data-action="resume"><i data-icon="play"></i>Weiter</button>
+        <button type="button" class="btn" data-action="restart"><i data-icon="restart"></i>Level neu starten</button>
+        <button type="button" class="btn" data-action="settings"><i data-icon="gear"></i>Optionen</button>
+        <button type="button" class="btn" data-action="quit"><i data-icon="map"></i>Zur Levelauswahl</button>
+      </div>
+    </section>
+
+    <section class="screen screen-veil" data-screen="won" hidden>
+      <div class="panel panel-small">
+        <h2 id="won-title">Geschafft!</h2>
+        <p class="note" id="won-level"></p>
+        <div class="gnomes" id="won-gnomes" role="img"></div>
+        <dl class="stats" id="won-stats"></dl>
+        <button type="button" class="btn btn-main" id="won-next" data-action="next"><i data-icon="right"></i>Nächstes Level</button>
+        <div class="row">
+          <button type="button" class="btn" data-action="again"><i data-icon="restart"></i>Nochmal</button>
+          <button type="button" class="btn" data-action="quit"><i data-icon="map"></i>Level</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen screen-veil" data-screen="lost" hidden>
+      <div class="panel panel-small">
+        <h2>Kopf hoch, Dieter!</h2>
+        <p class="note" id="lost-text"></p>
+        <button type="button" class="btn btn-main" data-action="retry"><i data-icon="restart"></i>Weiter geht’s</button>
+        <button type="button" class="btn" data-action="quit"><i data-icon="map"></i>Zur Levelauswahl</button>
+      </div>
+    </section>
   </div>
-  <script type="module">
-import { PHYSICS as P, VIEW, DIFFICULTIES, ENEMIES } from './js/config.js';
-
-const T = VIEW.tile;
-const $ = (id) => document.getElementById(id);
-
-// --- Level: Zeichen wie in config.js -------------------------------------------
-const W = 122;
-const H = 14;
-function buildLevel() {
-  const rows = Array.from({ length: H }, () => new Array(W).fill('.'));
-  const put = (x, y, text) => [...text].forEach((c, i) => { rows[y][x + i] = c; });
-  const ground = (x0, x1, top = 11) => {
-    for (let x = x0; x <= x1; x++) for (let y = top; y < H; y++) rows[y][x] = '#';
-  };
-  ground(0, 17); ground(21, 43); ground(49, 70); ground(76, 121);
-  ground(36, 43, 10);
-  for (let x = 44; x <= 48; x++) { put(x, 12, '~'); put(x, 13, '#'); }
-  put(3, 10, 'D');
-  put(7, 10, 'ooo'); put(12, 10, 'S'); put(12, 8, 'o'); put(18, 8, 'ooo');
-  put(25, 8, 'KKK'); put(25, 5, 'o.o'); put(30, 10, 'm'); put(38, 9, 'oo');
-  put(44, 9, '==='); put(45, 7, 'oo');
-  put(51, 10, 'C'); put(55, 9, 'SS'); put(55, 10, 'SS'); put(57, 7, '===='); put(58, 6, 'oo');
-  put(62, 5, '==='); put(63, 4, 'Z'); put(62, 8, 'w'); put(66, 10, 'm');
-  put(71, 9, '=='); put(74, 8, '=='); put(74, 7, 'oo');
-  put(81, 10, 'F'); put(83, 5, 'SSSSS'); put(83, 4, 'ooooo');
-  put(88, 10, '^^'); put(88, 7, 'oo'); put(92, 10, 'S');
-  put(96, 10, 'm'); put(100, 8, 'KK'); put(103, 10, 'm'); put(108, 10, 'S'); put(100, 7, 'w');
-  put(116, 10, 'G');
-  return rows;
-}
-
-// --- Spielregeln ----------------------------------------------------------------
-const HERO = { w: 0.7, h: 0.95 };
-const input = { left: false, right: false, jump: false };
-let game = null;
-let running = false;
-
-const solidChars = new Set(['#', 'S', 'K']);
-const tile = (x, y) => (x < 0 || x >= W ? 'S' : y < 0 || y >= H ? '.' : game.rows[y][x]);
-
-function newGame() {
-  const rows = buildLevel();
-  game = {
-    rows, items: [], enemies: [], bits: [], time: 0, radishes: 0, gnome: false, hearts: DIFFICULTIES.normal.hearts,
-    hero: null, spawn: null, coyote: 0, buffer: 0, held: false, hurt: 0, shift: 0, won: false,
-  };
-  rows.forEach((row, y) => row.forEach((c, x) => {
-    if ('DoZCFG'.includes(c)) {
-      if (c === 'D') game.spawn = { x, y };
-      else game.items.push({ type: c, x, y, on: false, time: 0 });
-      row[x] = '.';
-    } else if (c === 'm' || c === 'w') {
-      const type = c === 'm' ? 'mower' : 'wasp';
-      game.enemies.push({ type, x: x + 0.05, y, home: { x, y }, w: 0.9, h: c === 'm' ? 0.75 : 0.65, dir: -1, dead: 0 });
-      row[x] = '.';
-    }
-  }));
-  for (const e of game.enemies) e.y = e.home.y + 1 - e.h;
-  respawn();
-}
-
-function respawn() {
-  const { spawn } = game;
-  game.hero = { x: spawn.x + 0.15, y: spawn.y + 1 - HERO.h, vx: 0, vy: 0, dir: 1, ground: false };
-  game.shift = 0;
-  game.coyote = 0;
-  game.buffer = 0;
-}
-
-function loseHeart(fall) {
-  if (game.hurt > 0 && !fall) return;
-  game.hearts -= 1;
-  game.hurt = P.hurtTime;
-  if (game.hearts <= 0) game.hearts = DIFFICULTIES.normal.hearts;   // Prototyp: einfach weiter am Halt
-  else if (!fall) {
-    game.hero.vy = -P.bounce * 0.7;
-    game.shift = 0.25;
-    return;
-  }
-  respawn();
-}
-
-const range = (from, size) => {
-  const list = [];
-  for (let i = Math.floor(from + 1e-6); i <= Math.floor(from + size - 1e-6); i++) list.push(i);
-  return list;
-};
-
-function moveX(body, dx) {
-  body.x += dx;
-  const edge = dx > 0 ? Math.floor(body.x + body.w - 1e-6) : Math.floor(body.x + 1e-6);
-  if (dx === 0 || !range(body.y, body.h).some((y) => solidChars.has(tile(edge, y)))) return false;
-  body.x = dx > 0 ? edge - body.w : edge + 1;
-  return true;
-}
-
-/** Rückgabe: 'floor' | 'ceiling' | null */
-function moveY(body, dy) {
-  const before = body.y + body.h;
-  body.y += dy;
-  const columns = range(body.x, body.w);
-  if (dy >= 0) {
-    const y = Math.floor(body.y + body.h - 1e-6);
-    const holds = columns.some((x) => solidChars.has(tile(x, y))
-      || (tile(x, y) === '=' && before <= y + 1e-6));
-    if (!holds) return null;
-    body.y = y - body.h;
-    return 'floor';
-  }
-  const y = Math.floor(body.y + 1e-6);
-  if (!columns.some((x) => solidChars.has(tile(x, y)))) return null;
-  body.y = y + 1;
-  // Kiste mit dem Kopf zerbrechen: die am nächsten über der Mitte.
-  const hit = columns.filter((x) => tile(x, y) === 'K')
-    .sort((a, b) => Math.abs(a + 0.5 - body.x - body.w / 2) - Math.abs(b + 0.5 - body.x - body.w / 2))[0];
-  if (hit !== undefined && body === game.hero) {
-    game.rows[y][hit] = '.';
-    game.radishes += 1;
-    burst(hit + 0.5, y + 0.5, '#b8692e');
-  }
-  return 'ceiling';
-}
-
-function burst(x, y, color) {
-  for (let i = 0; i < 6; i++) game.bits.push({ x, y, vx: (i - 2.5) * 1.6, vy: -7 - (i % 3) * 2, color, time: 0.6 });
-}
-
-const touches = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-
-function step(dt) {
-  const { hero } = game;
-  hero.w = HERO.w;
-  hero.h = HERO.h;
-  game.time += dt;
-  game.hurt = Math.max(0, game.hurt - dt);
-  game.shift = Math.max(0, game.shift - dt);
-
-  const wish = game.shift > 0 ? 0 : Number(input.right) - Number(input.left);
-  const grip = hero.ground ? 1 : P.airControl;
-  if (wish) {
-    hero.dir = wish;
-    const rate = (Math.sign(hero.vx) === -wish ? P.friction : P.acceleration) * grip * dt;
-    hero.vx = Math.max(-P.runSpeed, Math.min(P.runSpeed, hero.vx + wish * rate));
-  } else {
-    hero.vx = Math.sign(hero.vx) * Math.max(0, Math.abs(hero.vx) - P.friction * grip * dt);
-  }
-
-  game.buffer = input.jump && !game.held ? P.jumpBuffer : Math.max(0, game.buffer - dt);
-  if (game.held && !input.jump && hero.vy < 0 && hero.jumping) {
-    hero.vy *= P.jumpCut;
-    hero.jumping = false;
-  }
-  game.held = input.jump;
-  game.coyote = hero.ground ? P.coyote : Math.max(0, game.coyote - dt);
-  if (game.buffer > 0 && game.coyote > 0) {
-    hero.vy = -P.jump;
-    hero.jumping = true;
-    game.buffer = 0;
-    game.coyote = 0;
-    if (!input.jump) { hero.vy *= P.jumpCut; hero.jumping = false; }
-  }
-  hero.vy = Math.min(P.maxFall, hero.vy + P.gravity * dt);
-  if (moveX(hero, hero.vx * dt)) hero.vx = 0;
-  const fallSpeed = hero.vy;
-  const hit = moveY(hero, hero.vy * dt);
-  hero.ground = hit === 'floor';
-  if (hit) hero.vy = 0;
-
-  // Untergrund, Teich, Dornen, Abgrund
-  if (hero.y > H + 1) return loseHeart(true);
-  for (const x of range(hero.x + 0.12, hero.w - 0.24)) {
-    for (const y of range(hero.y, hero.h)) {
-      if (tile(x, y) === '~' && hero.y + hero.h > y + 0.3) return loseHeart(true);
-      if (tile(x, y) === '^' && hero.y + hero.h > y + 0.35) loseHeart(false);
-    }
-  }
-
-  for (const item of game.items) {
-    item.time = Math.max(0, item.time - dt);
-    if (item.on && item.type !== 'F' || !touches(hero, { x: item.x + 0.1, y: item.y + 0.1, w: 0.8, h: 0.9 })) continue;
-    if (item.type === 'o') { item.on = true; game.radishes += 1; burst(item.x + 0.5, item.y + 0.5, '#f2476a'); }
-    if (item.type === 'Z') { item.on = true; game.gnome = true; burst(item.x + 0.5, item.y + 0.5, '#35b6c9'); }
-    if (item.type === 'C') { item.on = true; game.spawn = { x: item.x, y: item.y }; burst(item.x + 0.5, item.y, '#5cc8ff'); }
-    if (item.type === 'G') return win();
-    if (item.type === 'F' && fallSpeed > 1) { hero.vy = -P.spring; hero.jumping = false; hero.ground = false; item.time = 0.25; }
-  }
-
-  for (const e of game.enemies) {
-    if (e.dead > 0) { e.dead -= dt; continue; }
-    const { speed } = ENEMIES[e.type];
-    if (e.type === 'mower') {
-      const ahead = Math.floor(e.dir > 0 ? e.x + e.w : e.x);
-      const below = tile(ahead, Math.floor(e.y + e.h + 0.1));
-      if (moveX(e, e.dir * speed * dt) || !(solidChars.has(below) || below === '=')) e.dir *= -1;
-    } else {
-      e.x = e.home.x + Math.sin(game.time * speed / 2.5) * 2.5;
-      e.y = e.home.y + Math.sin(game.time * 3) * 0.7;
-      e.dir = Math.cos(game.time * speed / 2.5) > 0 ? 1 : -1;
-    }
-    if (!touches(hero, e)) continue;
-    if (fallSpeed > 0 && hero.y + hero.h < e.y + e.h * 0.6) {
-      e.dead = 0.35;
-      e.gone = true;
-      hero.vy = -(input.jump ? P.jump : P.bounce);
-      hero.jumping = input.jump;
-      hero.ground = false;
-      burst(e.x + 0.5, e.y, '#fff8e0');
-    } else loseHeart(false);
-  }
-  game.enemies = game.enemies.filter((e) => !e.gone || e.dead > 0);
-  for (const b of game.bits) { b.time -= dt; b.vy += 30 * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
-  game.bits = game.bits.filter((b) => b.time > 0);
-  return undefined;
-}
-
-function win() {
-  running = false;
-  game.won = true;
-  $('title').textContent = 'GESCHAFFT!';
-  $('text').textContent = `${game.radishes} Radieschen in ${game.time.toFixed(1).replace('.', ',')} Sekunden. Gartenzwerg: ${game.gnome ? 'gefunden!' : 'nicht gefunden.'}`;
-  $('start').textContent = 'Noch einmal';
-  $('panel').hidden = false;
-}
-
-// --- Pixelbilder: k dunkel, sonst je Figur höchstens zwei weitere Farben ----------
-const INK = '#1d2b3a';
-const art = (colors, rows, w = 16) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = rows.length;
-  const g = canvas.getContext('2d');
-  rows.forEach((row, y) => [...row].forEach((c, x) => {
-    const color = c === 'k' ? INK : colors[c];
-    if (color) { g.fillStyle = color; g.fillRect(x, y, 1, 1); }
-  }));
-  const back = document.createElement('canvas');
-  back.width = w;
-  back.height = rows.length;
-  const b = back.getContext('2d');
-  b.translate(w, 0);
-  b.scale(-1, 1);
-  b.drawImage(canvas, 0, 0);
-  return { right: canvas, left: back };
-};
-const body = [
-  '.....pp.........', '....kkkkk.......', '...kkkkkkk......', '...kpppppk......', '...kppkpkp......',
-  '...kpppppp......', '....kpppk.......', '...kyyyyyk......', '..kyyyykyyk.....', '..kpkyyykypk....',
-  '..kkkyyyykkk....', '...kyyyyyk......', '...kkkkkkk......'];
-const hero = (legs) => art({ y: '#ffd23f', p: '#ffc9a3' }, [...body, ...legs]);
-const S = {
-  idle: hero(['...kk.kk........', '...kk.kk........', '...kkkkkk.......']),
-  walk: [
-    hero(['..kkk.kkk.......', '.kk.....kk......', '.kkk....kkk.....']),
-    hero(['....kkk.........', '....kkk.........', '....kkkk........']),
-  ],
-  jump: hero(['..kkk..kkk......', '..kk....kkk.....', '...k............']),
-  mower: [0, 1].map((n) => art({ r: '#ff6b4a', w: '#fff8e0' }, [
-    '......kkkk......', '....kkrrrrkk....', '...krrrrrrrrk...', '..krrrrrrrrrrk..', '.krkwwkrrrrrrrk.',
-    '.krkwkkrrrrrrrk.', '.krrrrrrrrrrrrk.', 'kkkkkkkkkkkkkkkk', '.kwwk......kwwk.', '.kkwk......kkwk.',
-    n ? 'k.k.k.k..k.k.k.k' : '.k.k.k.kk.k.k.k.'])),
-  wasp: [0, 1].map((n) => art({ y: '#ff9f1c', w: '#e9fbff' }, [
-    n ? '.....kkkkkk.....' : '................', n ? '....kwwwwwwk....' : '................',
-    n ? '.....kwwwwk.....' : '....kkkkkkkk....', '...kkkkkkkkkk...', '..kyykkyykkyyk..', '.kwkykkyykkyykk.',
-    '.kkkykkyykkyykkk', '..kyykkyykkyyk..', '...kkkkkkkkkk...', n ? '................' : '....kwwwwk......'])),
-  ground: art({ g: '#4fbf4a', b: '#9a5b34' }, [
-    'kkkkkkkkkkkkkkkk', 'gggggggggggggggg', 'gggggggggggggggg', 'gkggggkggggkgggg', 'kbkggkbkggkbkggk',
-    ...Array.from({ length: 11 }, (_, y) => (y % 5 === 2 ? 'bbbkkbbbbbbbbbbb' : y % 5 === 4 ? 'bbbbbbbbbbkbbbbb' : 'bbbbbbbbbbbbbbbb'))]),
-  dirt: art({ b: '#9a5b34' }, Array.from({ length: 16 }, (_, y) => (y % 8 === 3 ? 'bbbbbkkbbbbbbbbb' : y % 8 === 6 ? 'bbbbbbbbbbbbkbbb' : 'bbbbbbbbbbbbbbbb'))),
-  stone: art({ a: '#a9b8c6', d: '#74879b' }, ['kkkkkkkkkkkkkkkk', ...Array.from({ length: 13 }, (_, y) => (y < 2 ? 'kaaaaaaaaaaaaaak' : y === 6 ? 'kaaddaaaaaaadddk' : 'kaaaaaaaaaaaaddk')), 'kddddddddddddddk', 'kkkkkkkkkkkkkkkk']),
-  crate: art({ o: '#e39a4b', d: '#b8692e' }, ['kkkkkkkkkkkkkkkk', 'kooooooooooooook', 'kokkkkkkkkkkkkok',
-    ...Array.from({ length: 10 }, (_, y) => `kok${[...Array(10)].map((_, x) => (Math.abs(x - y) < 1 || Math.abs(x - y) === 1 ? 'o' : 'd')).join('')}kok`),
-    'kokkkkkkkkkkkkok', 'kooooooooooooook', 'kkkkkkkkkkkkkkkk']),
-  plank: art({ o: '#e39a4b', d: '#b8692e' }, ['kkkkkkkkkkkkkkkk', 'oooooookoooooooo', 'oooooookoooooooo', 'dddddddkdddddddd', 'kkkkkkkkkkkkkkkk']),
-  thorns: art({ g: '#2f9e5b' }, ['................', '................', '................', '................', '................',
-    '...k.......k....', '..kgk.....kgk...', '..kgk..k..kgk...', '.kgggkkgkkgggk..', '.kgggkkgkkgggk..', 'kgggggkgggggggk.',
-    'kggggggggggggggk', 'kggkgggggggkgggk', 'kggggggkggggggk.', 'kggggggggggggggk', 'kkkkkkkkkkkkkkkk']),
-  o: art({ r: '#f2476a', g: '#4fbf4a' }, ['................', '...kk...kk......', '..kggk.kggk.....', '...kggkggk......', '....kgggk.......',
-    '...kkkkkkk......', '..krrrrrrrk.....', '..krrrrrrrk.....', '..krrrrrrrk.....', '...krrrrrk......', '....krrrk.......', '.....krk........', '......k.........']),
-  Z: art({ r: '#35b6c9', p: '#ffe9d6' }, ['.......k........', '......krk.......', '.....krrrk......', '....krrrrrk.....', '...krrrrrrrk....', '...kkkkkkkkk....',
-    '...kpkpppkpk....', '...kpppppppk....', '....kpppppk.....', '...krpppppprk...'.slice(0, 16), '..krrrpppprrrk..'.slice(0, 16), '..krrrrpprrrrk..', '..krrrrrrrrrrk..', '...krrrrrrrrk...', '...kkkk..kkkk...', '..kkkkk..kkkkk..']),
-  C: art({ b: '#3a86d8', w: '#a8e6ff' }, ['..kkkkkkkkkkkk..', '.kwwwwwwwwwwwwk.', '.kwwwwwwwwwwwwk.', '.kkkkkkkkkkkkkk.', '.kbbkbbbbbbkbbk.', '.kbbkbbbbbbkbbk.', '.kkkkkkkkkkkkkk.',
-    '.kbbkbbbbbbkbbk.', '.kbbkbbbbbbkbbk.', '.kbbkbbbbbbkbbk.', '.kkkkkkkkkkkkkk.', '.kbbkbbbbbbkbbk.', '.kbbkbbbbbbkbbk.', '.kbbkbbbbbbkbbk.', '..kkkkkkkkkkkk..', '................'].map((r, i, a) => (i === 15 ? a[14] : r))),
-  F: art({ p: '#c77dff', w: '#fff8e0' }, ['kkkkkkkkkkkkkkkk', 'kppppppppppppppk', 'kkkkkkkkkkkkkkkk', '..kwk......kwk..', '...kwk....kwk...', '..kwk......kwk..', '...kwk....kwk...', 'kkkkkkkkkkkkkkkk']),
-  G: art({ g: '#4fbf4a', w: '#fff8e0' }, [
-    '......kkkkkkkkkkkkkkkkkkkk......', '....kkggggggggggggggggggggkk....', '...kggggggggggggggggggggggggk...', '..kgggkkkkkkkkkkkkkkkkkkkkgggk..',
-    ...Array.from({ length: 27 }, (_, y) => (y === 8 || y === 20 ? '..kggkwwwwwwwwwwwwwwwwwwwwkggk..' : `..kggk${y < 2 ? '....................' : 'kwwk'.repeat(5)}kggk..`)),
-    '..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..'], 32),
-};
-
-// --- Zeichnen ---------------------------------------------------------------------
-const canvas = $('game');
-const g = canvas.getContext('2d');
-const view = { w: 256, h: 144, x: 0, y: 0 };
-
-function resize() {
-  const portrait = innerHeight > innerWidth;
-  const dpr = window.devicePixelRatio || 1;
-  const width = Math.floor(innerWidth * dpr);
-  const height = Math.floor(innerHeight * dpr * (portrait ? 0.62 : 1));
-  const scale = Math.max(1, Math.floor(Math.min(width / VIEW.minWidth, height / VIEW.height)));
-  view.w = portrait ? Math.floor(width / scale) : Math.ceil(width / scale);
-  view.h = portrait ? Math.min(13 * T, Math.floor(height / scale)) : Math.ceil(height / scale);
-  canvas.width = view.w;
-  canvas.height = view.h;
-  canvas.style.width = `${view.w * scale / dpr}px`;
-  canvas.style.height = `${view.h * scale / dpr}px`;
-}
-
-function rect(color, x, y, w, h) { g.fillStyle = color; g.fillRect(Math.round(x), Math.round(y), w, h); }
-
-function background() {
-  rect('#8fe0ff', 0, 0, view.w, view.h);
-  const base = view.h - 40;
-  for (let i = 0; i < Math.ceil(view.w / 90) + 2; i++) {
-    const x = i * 90 - Math.floor(view.x * 0.15) % 90 - 20;
-    rect('#ffffff', x, 22 + (i % 2) * 14, 30, 6);
-    rect('#ffffff', x + 6, 17 + (i % 2) * 14, 16, 5);
-  }
-  // Hügel aus Stufen, dann ein Lattenzaun
-  const shift = Math.floor(view.x * 0.3) % 128;
-  for (let i = -1; i < Math.ceil(view.w / 128) + 1; i++) {
-    for (let s = 0; s < 8; s++) rect('#6fd08c', i * 128 - shift + s * 8, base - s * 5, 128 - s * 16, 5);
-  }
-  rect('#6fd08c', 0, base + 5, view.w, 60);
-  const fence = Math.floor(view.x * 0.55) % 12;
-  for (let x = -fence; x < view.w; x += 12) rect('#ffe9a8', x, base + 4, 8, 60);
-  rect('#e0b86a', 0, base + 12, view.w, 3);
-}
-
-function draw() {
-  const { hero } = game;
-  const wantX = hero.x * T + 6 - view.w * 0.42;
-  view.x = Math.round(Math.max(0, Math.min(W * T - view.w, wantX)));
-  const wantY = hero.y * T - view.h * 0.52;
-  view.y += (Math.max(-2 * T, Math.min(H * T - view.h, wantY)) - view.y) * (running ? 0.12 : 1);
-  const oy = Math.round(view.y);
-  background();
-  const at = (sprite, x, y) => g.drawImage(sprite, Math.round(x * T) - view.x, Math.round(y * T) - oy);
-
-  for (let y = 0; y < H; y++) {
-    for (let x = Math.floor(view.x / T); x <= (view.x + view.w) / T && x < W; x++) {
-      const c = game.rows[y][x];
-      if (c === '#') at((y > 0 && game.rows[y - 1][x] === '#' ? S.dirt : S.ground).right, x, y);
-      else if (c === 'S') at(S.stone.right, x, y);
-      else if (c === 'K') at(S.crate.right, x, y);
-      else if (c === '=') at(S.plank.right, x, y);
-      else if (c === '^') at(S.thorns.right, x, y);
-      else if (c === '~') {
-        rect('#2f7fd6', x * T - view.x, y * T - oy + 3, T, T - 3);
-        rect('#a8e6ff', x * T - view.x + (Math.floor(game.time * 3) % 2) * 8, y * T - oy + 3, 8, 2);
-      }
-    }
-  }
-  const bob = Math.floor(game.time * 4) % 2;
-  for (const i of game.items) {
-    if (i.type === 'G') at(S.G.right, i.x, i.y - 1);
-    else if (i.type === 'C') {
-      at(S.C.right, i.x, i.y);
-      if (i.on) rect('#ffd23f', i.x * T - view.x + 5, i.y * T - oy - 5 - bob, 6, 5);
-    } else if (i.type === 'F') at(S.F.right, i.x, i.y + (i.time > 0 ? 0.2 : 0.5));
-    else if (!i.on) at(S[i.type].right, i.x + (i.type === 'o' ? 0.12 : 0), i.y + (i.type === 'o' ? 0.1 - bob / T : 0));
-  }
-  for (const e of game.enemies) {
-    const frames = S[e.type];
-    const sprite = frames[Math.floor(game.time * 10) % 2][e.dir > 0 ? 'left' : 'right'];
-    if (e.gone) g.drawImage(sprite, Math.round(e.x * T) - view.x, Math.round((e.y + e.h) * T) - oy - 5, 16, 5);
-    else at(sprite, e.x - 0.05, e.y + e.h - sprite.height / T);
-  }
-  const blink = game.hurt > 0 && Math.floor(game.hurt * 12) % 2;
-  if (!blink) {
-    const pose = !hero.ground ? S.jump : Math.abs(hero.vx) > 0.6 ? S.walk[Math.floor(game.time * 9) % 2] : S.idle;
-    at(hero.dir > 0 ? pose.right : pose.left, hero.x - (hero.dir > 0 ? 0.08 : 0.22), hero.y + HERO.h - 1);
-  }
-  for (const b of game.bits) rect(b.color, b.x * T - view.x, b.y * T - oy, 3, 3);
-
-  $('hearts').textContent = '♥\uFE0E'.repeat(game.hearts) + '♡\uFE0E'.repeat(DIFFICULTIES.normal.hearts - game.hearts);
-  $('count').textContent = `Radieschen ${game.radishes}`;
-  $('time').textContent = `${Math.floor(game.time)} s`;
-}
-
-// --- Eingabe ------------------------------------------------------------------------
-const pointers = new Map();
-const keys = new Set();
-function readInput() {
-  const on = new Set([...pointers.values(), ...keys]);
-  for (const name of Object.keys(input)) input[name] = on.has(name);
-  for (const el of document.querySelectorAll('.key')) el.classList.toggle('on', on.has(el.dataset.key));
-}
-const keyAt = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest('.key')?.dataset.key ?? null;
-addEventListener('pointerdown', (e) => { pointers.set(e.pointerId, keyAt(e)); readInput(); });
-addEventListener('pointermove', (e) => { if (pointers.has(e.pointerId)) { pointers.set(e.pointerId, keyAt(e)); readInput(); } });
-for (const name of ['pointerup', 'pointercancel']) addEventListener(name, (e) => { pointers.delete(e.pointerId); readInput(); });
-for (const name of ['touchstart', 'touchmove', 'gesturestart', 'dblclick', 'contextmenu']) {
-  document.addEventListener(name, (e) => { if (!e.target.closest?.('button')) e.preventDefault(); }, { passive: false });
-}
-const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump' };
-addEventListener('keydown', (e) => {
-  if (!KEYS[e.code] || e.target.closest?.('button')) return;
-  e.preventDefault();
-  keys.add(KEYS[e.code]);
-  readInput();
-});
-addEventListener('keyup', (e) => { if (KEYS[e.code]) { keys.delete(KEYS[e.code]); readInput(); } });
-function release() { pointers.clear(); keys.clear(); readInput(); }
-addEventListener('blur', release);
-
-$('start').addEventListener('click', () => {
-  if (game.won) newGame();
-  $('panel').hidden = true;
-  $('start').blur();
-  release();
-  running = true;
-});
-document.addEventListener('visibilitychange', () => {
-  release();
-  if (!document.hidden || !running) return;
-  running = false;
-  $('title').textContent = 'PAUSE';
-  $('text').textContent = 'Dieter wartet auf dich.';
-  $('start').textContent = 'Weiter';
-  $('panel').hidden = false;
-});
-
-// --- Ablauf ---------------------------------------------------------------------------
-let last = 0;
-let rest = 0;
-function frame(now) {
-  requestAnimationFrame(frame);
-  rest += Math.min(P.maxFrameDt, Math.max(0, (now - last) / 1000));
-  last = now;
-  const dt = 1 / P.stepRate;
-  for (; rest >= dt; rest -= dt) if (running) step(dt);
-  draw();
-}
-newGame();
-resize();
-addEventListener('resize', resize);
-requestAnimationFrame(frame);
-window.dieter = { get game() { return game; }, input };   // für Tests
-  </script>
+  <noscript>Super Dieter braucht JavaScript.</noscript>
+  <script type="module" src="./js/main.js?v=2"></script>
 </body>
 </html>
