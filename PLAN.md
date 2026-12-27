@@ -111,6 +111,16 @@ Canvas 2D, `localStorage`, GitHub Pages. Hoch- und Querformat.
 - Nach `advance()` immer `drainEvents()` abholen; Haltepunkt, Sieg und Niederlage kommen nur
   dort. In der Pause `advance()` nicht aufrufen.
 
+## Hinweise aus Paket 3 (`js/levels.js`, Nutzung im Dateikopf)
+- `LEVELS` in Spielreihenfolge, `levelById()`, `levelsOf(worldId)`, `nextLevel(id)`,
+  `isUnlocked(state, id)`. Drei Level je Welt, zusammen 36 Zwerge.
+- `woods-3` (36 Zeilen) und `factory-2` (38) sind Türme: Es geht im Zickzack rund 25 Felder
+  hinauf. Die Kamera muss dort senkrecht gut folgen.
+- Zwerge liegen auch in Kammern unter Kisten im Boden (Zeichen `K` in der obersten
+  Bodenzeile) und auf Brettern unter Lücken. Die Kiste im Boden muss sich vom Boden abheben.
+- Im letzten Level beginnt die Arena hinter der einzelnen Steinstufe nach der Regentonne.
+- Der Endgegner ist etwas langsamer (3,4 statt 4) und länger benommen (1,7 statt 1,4 s).
+
 ## Prüfpunkte für Thread Q
 - Läuft ohne Build-Step; alle Importe relativ mit `.js`.
 - Nur eigene Grafiken, Klänge und Level; nichts erinnert an eine bestehende Figur.

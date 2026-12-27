@@ -79,7 +79,7 @@ export const ENEMIES = freeze({
   wasp:   { name: 'Wespe', speed: 2.5, health: 1, stomp: true, splash: true, width: 0.8, height: 0.6, swingX: 2.5, swingY: 0.7, text: 'Fliegt in Wellen.' },
   mole:   { name: 'Maulwurf', speed: 0, health: 1, stomp: true, splash: true, width: 0.8, height: 0.8, hidden: 1.4, up: 2, range: 11, text: 'Taucht auf und wirft Erde.' },
   blower: { name: 'Laubbläser', speed: 1.5, health: 2, stomp: false, splash: true, width: 0.9, height: 0.95, gust: 1.4, calm: 1.4, range: 5, push: 4, text: 'Pustet Dieter weg. Nur Wasser hilft.' },
-  boss:   { name: 'Blitzblank 3000', speed: 4, health: 6, stomp: true, splash: true, width: 2, height: 1.8, range: 11, roll: 2.4, dizzy: 1.4, hop: 17, text: 'Der Chef aller Gartenroboter.' },
+  boss:   { name: 'Blitzblank 3000', speed: 3.4, health: 6, stomp: true, splash: true, width: 2, height: 1.8, range: 11, roll: 2.4, dizzy: 1.7, hop: 17, text: 'Der Chef aller Gartenroboter.' },
 });
 
 /**
