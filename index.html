@@ -324,7 +324,7 @@ const S = {
     ...Array.from({ length: 11 }, (_, y) => (y % 5 === 2 ? 'bbbkkbbbbbbbbbbb' : y % 5 === 4 ? 'bbbbbbbbbbkbbbbb' : 'bbbbbbbbbbbbbbbb'))]),
   dirt: art({ b: '#9a5b34' }, Array.from({ length: 16 }, (_, y) => (y % 8 === 3 ? 'bbbbbkkbbbbbbbbb' : y % 8 === 6 ? 'bbbbbbbbbbbbkbbb' : 'bbbbbbbbbbbbbbbb'))),
   stone: art({ a: '#a9b8c6', d: '#74879b' }, ['kkkkkkkkkkkkkkkk', ...Array.from({ length: 13 }, (_, y) => (y < 2 ? 'kaaaaaaaaaaaaaak' : y === 6 ? 'kaaddaaaaaaadddk' : 'kaaaaaaaaaaaaddk')), 'kddddddddddddddk', 'kkkkkkkkkkkkkkkk']),
-  crate: art({ o: '#e39a4b', d: '#b8692e' }, ['kkkkkkkkkkkkkkkk', 'koooooooooooooók', 'kokkkkkkkkkkkkok',
+  crate: art({ o: '#e39a4b', d: '#b8692e' }, ['kkkkkkkkkkkkkkkk', 'kooooooooooooook', 'kokkkkkkkkkkkkok',
     ...Array.from({ length: 10 }, (_, y) => `kok${[...Array(10)].map((_, x) => (Math.abs(x - y) < 1 || Math.abs(x - y) === 1 ? 'o' : 'd')).join('')}kok`),
     'kokkkkkkkkkkkkok', 'kooooooooooooook', 'kkkkkkkkkkkkkkkk']),
   plank: art({ o: '#e39a4b', d: '#b8692e' }, ['kkkkkkkkkkkkkkkk', 'oooooookoooooooo', 'oooooookoooooooo', 'dddddddkdddddddd', 'kkkkkkkkkkkkkkkk']),
