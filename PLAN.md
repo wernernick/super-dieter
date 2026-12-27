@@ -17,6 +17,11 @@ eingesaugt. Dieter holt es zurück, durch Gärten, Moorwald und über Dächer bi
   **Gartenzwerge** finden, Bestzeiten schlagen.
 - **Hilfsmittel:** Thermoskanne (schneller), Gießkanne (Wasser spritzen), Regenschirm
   (gleiten).
+- **Treffer und Stürze:** Ein Treffer kostet erst das Hilfsmittel, dann ein Herz. Ein
+  Sturz oder Teich kostet immer ein Herz und setzt Dieter an den letzten Halt; Uhr und
+  Eingesammeltes laufen weiter. Ohne Herzen gilt `retryRun()`: volle Herzen, Stand vom
+  letzten Halt, die Uhr läuft durch, Sterben verbessert also nie die Bestzeit. Auf
+  „Knackig“ beginnt das Level stattdessen samt Uhr von vorn.
 - **Regentonnen** sind Haltepunkte. Drei Schwierigkeitsgrade ändern Herzen, Tempo der
   Gegner und den Neustart. Keine begrenzten Leben, kein Spielende.
 
@@ -34,7 +39,12 @@ Canvas 2D, `localStorage`, GitHub Pages. Hoch- und Querformat.
 - Schrift und Anzeigen im gleichen Pixelstil, aber gut lesbar. Eigene Pixelbilder als
   Daten im Code, keine Bilddateien und nichts aus alten Spielen.
 - Der Ton passt dazu: zwei Rechteckstimmen, eine Bassstimme, Rauschen.
-- Etwa neun Felder sind in der Höhe sichtbar. Die Kamera folgt auch senkrecht; kein
+- **Querformat:** Das Bild füllt den Schirm, neun bis zehn Felder hoch. Die Tasten
+  liegen in den unteren Ecken; die Kamera hält Dieter über und zwischen ihnen.
+- **Hochformat:** Das Bild steht oben in voller Breite, mindestens 14 Felder breit
+  (`VIEW.minWidth`) und neun bis 13 hoch. Die Tasten liegen darunter in einer eigenen
+  Fläche und verdecken nichts.
+- Die Vergrößerung ist die größte ganze Zahl, bei der beide Mindestmaße passen. Die Kamera folgt auch senkrecht; kein
   Sprung ins Ungewisse unterhalb des Bildrands.
 
 ## Pakete (jedes geht durch Thread Q)
@@ -47,19 +57,24 @@ Canvas 2D, `localStorage`, GitHub Pages. Hoch- und Querformat.
    Laufen und Springen mit Nachsicht an Kanten, Zusammenstöße ohne Durchfallen bei hohem
    Tempo, Gegner, Kisten, Bretter, Trampoline, Hilfsmittel, Haltepunkte, Endgegner.
    Eingabe als Objekt `{ left, right, jump, action }`; Ereignisse (Sprung, Treffer,
-   Radieschen …) als Liste für Ton und Effekte. Gleiche Eingaben ergeben denselben Lauf.
+   Radieschen …) als Liste für Ton und Effekte. Das Tor bleibt zu, solange ein
+   Endgegner lebt. Ein gespeicherter Haltepunkt, der auf der Karte keine Regentonne ist,
+   wird ignoriert (Start am Levelanfang). Gleiche Eingaben ergeben denselben Lauf.
 3. **Level und Balancing:** `js/levels.js`, je Level
-   `{ id, rev, world, name, rows, powers }`, dazu Reihenfolge und Freischaltung. Zwölf
+   `{ id, rev, world, name, rows, powers }`; `powers` nennt je Truhe `T` ein Hilfsmittel
+   aus `POWERS`, zeilenweise von oben links gelesen, z. B. `['coffee', 'can']`. Dazu Reihenfolge und Freischaltung. Zwölf
    Level in vier Welten, das letzte mit Endgegner; das erste erklärt die Steuerung durch
    seinen Aufbau. Jede Karte prüfen: gleiche Zeilenlänge, bekannte Zeichen, genau ein
-   Start, ein Tor, drei Zwerge. Ein Programm muss jedes Level schaffen können, auch auf
+   Start, ein Tor, drei Zwerge, so viele `powers` wie Truhen. Ein Programm muss jedes Level schaffen können, auch auf
    „Knackig“. Bei jeder Änderung einer Karte `rev` erhöhen.
 4. **Grafik, Oberfläche, Ton:** `index.html`, `style.css`, `js/render.js` (Kamera,
    Hintergründe in Ebenen), `js/sprites.js` (eigene Pixelfiguren mit Bewegung, siehe
    Grafikstil),
    `js/icons.js`, `js/sound.js` (selbst erzeugte Klänge und eigene Melodien mit WebAudio,
    erst nach der ersten Berührung). Titelbild, Levelauswahl, Pause, Sieg, Mützen,
-   Einstellungen.
+   Einstellungen. Abstand zum Vorbild: Dieter ohne rote Kappe, Latzhose, Schnurrbart und
+   weiße Handschuhe; die Schnecke ohne Panzer, den man wegtreten kann; der Maulwurf kommt
+   aus einem Erdhügel, nie aus einer Wand.
 5. **Zusammenbau und Steuerung:** `js/input.js`, `js/ui.js`, `js/main.js`. Tasten auf dem
    Bildschirm für beide Daumen, mehrere Finger gleichzeitig, Rutschen von links nach
    rechts ohne Absetzen; dazu Tastatur. Pause beim Verlassen des Tabs, Weiterspielen am

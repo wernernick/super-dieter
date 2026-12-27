@@ -21,8 +21,8 @@ export const PHYSICS = freeze({
   hurtTime: 1.5,             // unverwundbar nach einem Treffer
 });
 
-/** Pixelgrafik: Bildpunkte je Feld und angestrebte Bildhöhe (9 Felder). */
-export const VIEW = freeze({ tile: 16, height: 144 });
+/** Pixelgrafik: Bildpunkte je Feld, Mindesthöhe (9 Felder) und Mindestbreite (14 Felder). */
+export const VIEW = freeze({ tile: 16, height: 144, minWidth: 224 });
 
 /**
  * Level sind Zeilen gleicher Länge, ein Zeichen je Feld. TILES gehören zur

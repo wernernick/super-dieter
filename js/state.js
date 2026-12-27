@@ -110,6 +110,26 @@ export function saveCheckpoint(state, progress) {
   return true;
 }
 
+/**
+ * Alle Herzen verloren. Weiter mit vollen Herzen am letzten Halt; die Uhr läuft
+ * durch, Eingesammeltes seit dem Halt ist weg. Bei restart 'start' beginnt das
+ * Level samt Uhr von vorn. time: Laufzeit laut Engine. Rückgabe: der Lauf oder null.
+ */
+export function retryRun(state, time) {
+  const { run } = state;
+  if (!run) return null;
+  const { hearts, restart } = DIFFICULTIES[run.difficulty];
+  if (restart === 'start') {
+    state.run = {
+      ...run, checkpoint: null, time: 0, hearts, power: null,
+      radishes: 0, gnomes: noGnomes(), taken: [],
+    };
+  } else {
+    state.run = { ...run, hearts, time: Math.max(run.time, num(time, 0)) };
+  }
+  return state.run;
+}
+
 export function abandonRun(state) {
   state.run = null;
 }
