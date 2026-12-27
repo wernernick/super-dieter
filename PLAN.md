@@ -121,6 +121,30 @@ Canvas 2D, `localStorage`, GitHub Pages. Hoch- und Querformat.
 - Im letzten Level beginnt die Arena hinter der einzelnen Steinstufe nach der Regentonne.
 - Der Endgegner ist etwas langsamer (3,4 statt 4) und länger benommen (1,7 statt 1,4 s).
 
+## Hinweise aus Paket 4
+Der Prototyp bleibt als `index.html` spielbar; die neue Oberfläche liegt in `neu.html`.
+**Für Paket 5:** `neu.html` in `index.html` umbenennen, dort `input.js`, `ui.js` und `main.js`
+in die Import-Map eintragen, den Kommentar am Dateianfang kürzen.
+
+- Zusätzlich zum Plan: `js/font.js` (eigene Pixelschrift, als Schriftdatei im Gerät erzeugt),
+  `js/backdrop.js` (Hintergründe), `js/screens.js` (füllt Listen, Anzeige und Menüs). Die
+  Nutzung steht in jedem Dateikopf, die Liste der `data-action` oben in `neu.html`.
+- **Start:** `await loadFont()`, `fillIcons()`, `createRenderer($('game'))`, `applyControls()`,
+  `fillTitle()`, `showScreen('title')`, `layout(view)`.
+- **Je Frame im Spiel:** `game.advance()`, Ereignisse einmal mit `drainEvents()` holen und an
+  `view.handle()` und `sound.handle()` geben, dann `view.draw(game, dt, { hat: state.hat })` und
+  `fillHud(game)`. In der Pause `dt = 0`. Ohne Spiel `view.drawTitle(dt, { hat: state.hat })`.
+- `layout(view)` nach jedem `showScreen()`, `applyControls()` und bei `resize`; `view.enter(game)`
+  nach `layout()` bei jedem neuen `Game`. Zuerst `game` setzen, dann `showScreen(null)`.
+- **Tasten:** `.is-down` an `[data-key]` setzen, solange gedrückt. `.has-can` setzt `fillHud()`.
+- **Musik:** Titel und Menüs `title`, im Level die Welt des Levels, beim Ereignis `boss` das Stück
+  `boss`, bei Sieg und Niederlage `null`. `sound.unlock()` bei jedem `pointerup`, `click` und
+  `keydown`; `sound.pause()` bei Pause und verdecktem Tab.
+- **Meldungen** mit `showBanner()`: Levelname beim Start, Hilfsmittel (`POWERS[…].text`),
+  „Regentonne! Hier geht es weiter.“, beim Ereignis `locked` „Das Tor ist zu. Erst muss Blitzblank
+  3000 weg.“
+- Die Kamera hält Dieter über den Tasten, auch wenn sie groß eingestellt sind.
+
 ## Prüfpunkte für Thread Q
 - Läuft ohne Build-Step; alle Importe relativ mit `.js`.
 - Nur eigene Grafiken, Klänge und Level; nichts erinnert an eine bestehende Figur.
